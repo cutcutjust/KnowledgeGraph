@@ -20,6 +20,24 @@
 - **核心库**: neo4j-driver, psycopg2, logging
 - **开发环境**: Windows / Linux / macOS
 
+### 系统架构预览
+
+#### PostgreSQL数据存储
+
+所有药典数据首先存储在PostgreSQL关系数据库中的 `pharmacopoeia_items` 表：
+
+![PostgreSQL数据库表结构](figs/2025药典全4部所有数据装进postgres数据库.png)
+
+*图1: PostgreSQL中的药典数据表，包含6283条记录，涵盖全四部药典条目*
+
+#### Neo4j知识图谱结构
+
+数据从PostgreSQL导入Neo4j后，形成层次化的知识图谱结构：
+
+![知识图谱整体框架](figs/药典知识图谱4部整体的框架.png)
+
+*图2: 知识图谱的层次结构 - Pharmacopoeia根节点、4个Volume节点、9个Category节点和数千个Medicine节点*
+
 ---
 
 ## 🏗️ 项目结构
@@ -65,7 +83,8 @@ KnowledgeGraph/
 │   ├── 药典第二部条目neo4j知识图谱化示例.md
 │   └── 药典第四部-通则条目neo4j知识图谱化示例.md
 │
-├── pic/                                # 图片资源
+├── figs/                               # 图片资源
+│   ├── 2025药典全4部所有数据装进postgres数据库.png
 │   ├── 药典知识图谱4部整体的框架.png
 │   └── 药典第二部第一部分和药典第三部通则的引用关系.png
 │
@@ -350,10 +369,31 @@ RETURN m.name, m.edition, m.doc_id
 
    - Medicine -[:REFER_TO]-> Medicine（通则）
 
+### 知识图谱可视化示例
+
+下图展示了药典第二部第一部分和第三部通则之间的复杂引用关系网络：
+
+![药品与通则引用关系](figs/药典第二部第一部分和药典第三部通则的引用关系.png)
+
+*图3: 药品条目与通则的REFER_TO关系网络 - 展示了1,239个节点和1,652个关系，蓝色节点为药品条目，橙色/粉色节点为通则和分类*
+
+**图例说明**：
+- **蓝色节点** (1225个): Medicine节点 - 药品条目
+- **橙色节点**: Category节点 - 分类
+- **粉色节点**: Volume节点 - 卷册
+- **白色连线**: BELONGS_TO关系 (1238条)
+- **灰色连线**: REFER_TO关系 (2339条) - 药品引用通则
+
+这个复杂的关系网络展示了药典知识图谱的强大关联能力，可以快速查询：
+- 某个药品引用了哪些通则
+- 某个通则被哪些药品引用
+- 药品之间的间接关联关系
+- 跨部门的知识关联
+
 详细架构请参考：
 
 - `doc/技术文档.md`
-- `pic/药典知识图谱4部整体的框架.png`
+- `figs/药典知识图谱4部整体的框架.png`
 
 ---
 
@@ -419,20 +459,6 @@ python build/delete_all_KGnodes.py
 
    - 某些操作可能需要管理员权限
    - 注意文件路径的反斜杠转义
-
----
-
-## 🤝 贡献指南
-
-欢迎提交Issue和Pull Request来改进本项目。
-
-### 贡献流程
-
-1. Fork本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启Pull Request
 
 ---
 
