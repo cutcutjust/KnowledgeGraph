@@ -146,7 +146,7 @@ pip install -r requirements.txt
 ```python
 NEO4J_URI = "bolt://localhost:7687"
 NEO4J_USERNAME = "neo4j"
-NEO4J_PASSWORD = "1768157228ABC"  # 请修改为您的密码
+NEO4J_PASSWORD = "# 请修改为您的密码"  
 ```
 
 **Windows环境注意事项**:
